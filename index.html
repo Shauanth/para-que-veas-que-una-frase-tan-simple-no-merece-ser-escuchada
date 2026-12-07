@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Princesa de suspiros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --luz:#fbf3e4;
+    --oro:#e6bd6f;
+    --tinta:#2a2440;
+    --lacre:#7a2436;
+    --serif:"EB Garamond",Garamond,"Times New Roman",serif;
+    --script:"Pinyon Script","Segoe Script",cursive;
+  }
+  /* cielo: tres colores que se funden de una estrofa a otra */
+  @property --c1{syntax:"<color>";inherits:true;initial-value:#12132e}
+  @property --c2{syntax:"<color>";inherits:true;initial-value:#2c2552}
+  @property --c3{syntax:"<color>";inherits:true;initial-value:#6d4566}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--serif);
+    color:var(--luz);
+    background:#12132e;
+    line-height:1.75;
+    font-size:clamp(1.15rem,.6vw + 1rem,1.45rem);
+    overflow-x:hidden;
+    transition:--c1 1.8s,--c2 1.8s,--c3 1.8s;
+  }
+  body.cerrada{overflow:hidden;height:100vh}
+  #cielo{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 58%,var(--c3) 100%)}
+  #polvo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+  /* sobre */
+  #portada{
+    position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:2.2rem;
+    padding:1.5rem;background:radial-gradient(circle at 50% 45%,#3a2f62,#0e0f26 72%);
+    transition:opacity 1s .7s,visibility 0s 1.7s;
+  }
+  .sobre{
+    position:relative;width:min(86vw,440px);aspect-ratio:3/2;border:0;cursor:pointer;background:none;
+    perspective:900px;filter:drop-shadow(0 30px 40px rgba(5,4,20,.55));
+  }
+  .sobre i{position:absolute;inset:0;display:block}
+  .fondo{background:#efe2c8}
+  .pliegue{background:#f6ecd7;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+  .pliegue::after{content:"";position:absolute;inset:0;background:#e9dabb;clip-path:polygon(0 100%,50% 48%,100% 100%)}
+  .solapa{background:#ecdcbc;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .8s ease-in}
+  .lacre{
+    position:absolute;left:50%;top:60%;translate:-50% -50%;width:74px;aspect-ratio:1;border-radius:46% 54% 52% 48%;
+    background:radial-gradient(circle at 35% 30%,#a8394f,var(--lacre) 55%,#4f1422);
+    display:grid;place-items:center;color:#f1d29a;font:2.2rem var(--script);
+    box-shadow:0 3px 8px rgba(60,10,20,.5);transition:opacity .4s,scale .4s;
+  }
+  .sobre:hover .lacre{scale:1.07}
+  .abriendo{opacity:0;visibility:hidden}
+  .abriendo .solapa{transform:rotateX(180deg)}
+  .abriendo .lacre{opacity:0;scale:1.4}
+  #portada p{font-style:italic;color:var(--oro)}
+  :focus-visible{outline:2px solid var(--oro);outline-offset:6px}
+
+  /* carta con la inscripción */
+  .inicio{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;padding:4rem 1.25rem;gap:3rem}
+  .papel{
+    max-width:36rem;color:var(--tinta);background:var(--luz);
+    padding:clamp(2.2rem,7vw,4rem) clamp(1.6rem,6vw,3.6rem);
+    border-radius:18rem 18rem 4px 4px; /* arco de capilla */
+    padding-top:clamp(5rem,14vw,7.5rem);
+    box-shadow:0 0 0 8px rgba(251,243,228,.12),0 0 0 9px var(--oro),0 40px 90px rgba(5,4,25,.55);
+    text-align:center;
+  }
+  .papel p{font-style:italic;text-wrap:pretty}
+  .baja{color:var(--oro);font-style:italic;font-size:1rem;text-decoration:none;text-align:center}
+  .baja svg{display:block;margin:.4rem auto 0}
+
+  /* poema */
+  .estrofa{
+    min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:4rem 1.25rem;text-shadow:0 1px 14px rgba(10,8,30,.65);
+  }
+  .estrofa span{display:block;text-wrap:balance}
+  .estrofa:first-of-type p span:first-child::first-letter{font:3.6em/0 var(--script);color:var(--oro);margin-right:-.08em}
+
+  .emblema{width:132px;height:132px;margin-bottom:2.2rem;fill:none;stroke:var(--oro);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 9px rgba(230,189,111,.55))}
+  .final{min-height:100vh;padding-bottom:7rem}
+  .firma{font:clamp(3rem,11vw,6.5rem)/1.2 var(--script);color:var(--oro);margin-top:2.5rem;text-shadow:0 0 34px rgba(230,189,111,.6)}
+
+  /* libro: se arma con JS a partir de las estrofas; sin JS quedan en columna */
+  .libro-zona{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.4rem;padding:1rem .75rem;overflow:hidden}
+  .libro{
+    position:relative;width:min(100%,980px);height:min(82svh,640px);perspective:2400px;touch-action:pan-y;
+    color:var(--tinta);font-size:clamp(1rem,.35vw + .9rem,1.2rem);line-height:1.65;
+    filter:drop-shadow(0 28px 34px rgba(5,4,25,.55));
+  }
+  .tapa-izq,.hoja{position:absolute;top:0;bottom:0;width:50%}
+  .tapa-izq{left:0}
+  .hoja{left:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.45,.05,.35,1),z-index 0s .55s;cursor:pointer}
+  .hoja.pasada{transform:rotateY(-180deg)}
+  .cara{
+    position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center;
+    padding:1.6rem clamp(.9rem,3vw,2.2rem);text-align:center;background:#fbf3e4;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  .frente{border-radius:0 12px 12px 0;background:linear-gradient(90deg,#dccaa5,#fbf3e4 9%)}
+  .dorso,.tapa-izq{border-radius:12px 0 0 12px;background:linear-gradient(270deg,#dccaa5,#fbf3e4 9%)}
+  .dorso{transform:rotateY(180deg)}
+  .cara span{display:block;text-wrap:balance}
+  .cara .emblema{flex:none;stroke:#9a7226;filter:none;margin:0}
+  .tapa-izq .emblema,.dorso .emblema{width:min(60%,220px);height:auto;aspect-ratio:1}
+  .frente .emblema{display:none}
+  .cara p span{opacity:0;transition:opacity 1.2s;transition-delay:calc(.5s + var(--i)*.22s)}
+  .vista p span{opacity:1}
+  .cara .emblema *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s ease .4s}
+  .vista .emblema *,.emblema.vista *{stroke-dashoffset:0}
+  .cara .firma{font-size:clamp(2.4rem,5vw,3.6rem);color:var(--lacre);text-shadow:none;margin-top:1rem}
+  .capital span:first-child::first-letter{font:3.2em/0 var(--script);color:var(--lacre);margin-right:-.08em}
+  .mandos{display:flex;align-items:center;gap:1.6rem;color:var(--luz)}
+  .mandos button{width:48px;height:48px;border-radius:50%;border:1px solid var(--oro);background:rgba(15,14,40,.45);color:var(--oro);font:1.5rem var(--serif);cursor:pointer}
+  .mandos button:disabled{opacity:.3;cursor:default}
+  .mandos output{font-style:italic;font-size:1rem;min-width:4.5em;text-align:center}
+  @media (max-width:700px){
+    .libro{width:min(100%,440px)}
+    .tapa-izq{display:none}
+    .hoja{left:0;width:100%}
+    .frente{border-radius:12px}
+    .dorso{visibility:hidden}
+    .frente .emblema{display:block;width:72px;height:72px;margin-bottom:1rem}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,body{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div id="cielo" aria-hidden="true"></div>
+<canvas id="polvo" aria-hidden="true"></canvas>
+
+<div id="portada" hidden>
+  <button class="sobre" aria-label="Abrir la carta">
+    <i class="fondo"></i><i class="pliegue"></i><i class="solapa"></i><span class="lacre">P</span>
+  </button>
+  <p>Toca el sello para abrir tu carta</p>
+</div>
+
+<main>
+  <header class="inicio" data-cielo="#12132e,#2c2552,#6d4566">
+    <div class="papel">
+      <p>Espero que te guste este poema, para que veas, como te dije aquel viernes, que un «para la más hermosa», solo es una simpleza, insignificante para representar un halago.</p>
+    </div>
+    <a class="baja" href="#poema">El poema
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 1v23M2 17l7 7 7-7"/></svg>
+    </a>
+  </header>
+
+  <article id="poema">
+    <!-- amanecer -->
+    <section class="estrofa" data-cielo="#232a5c,#75507c,#c97f6b">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <path pathLength="1" d="M10 80H110"/><path pathLength="1" d="M32 80a28 28 0 0 1 56 0"/>
+        <path pathLength="1" d="M60 40V14M40 46 28 26M80 46 92 26M27 61 8 50M93 61l19-11"/>
+        <path pathLength="1" d="M30 92h60M44 103h32"/>
+      </svg>
+      <p><span>Dios despertó aquel día</span><span>con sed de contemplar lo que había creado,</span><span>y debió hacerte con lo más excelso</span><span>que le sobró al forjar el universo.</span></p>
+    </section>
+
+    <!-- última luz de la tarde -->
+    <section class="estrofa" data-cielo="#2b2450,#80405c,#bd6f45">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <path pathLength="1" d="M8 60Q60 12 112 60Q60 108 8 60Z"/><circle pathLength="1" cx="60" cy="60" r="20"/>
+        <path pathLength="1" d="M42 68h36M47 74h26M54 79h12"/>
+      </svg>
+      <p><span>En tus ojos vertió la última luz de la tarde</span><span>y aquella paz que incluso él escondía</span><span>en el más hondo cajón de su silencio.</span></p>
+    </section>
+
+    <!-- salmo: noche quieta -->
+    <section class="estrofa" data-cielo="#0d1030,#1f2358,#4a3b70">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <path pathLength="1" d="M38 100C14 76 18 36 30 16c4 20 8 26 18 28M82 100c24-24 20-64 8-84-4 20-8 26-18 28"/>
+        <path pathLength="1" d="M34 44h52M38 100h44"/><path pathLength="1" d="M48 44v56M60 44v56M72 44v56"/>
+      </svg>
+      <p><span>Posó en tus labios sus palabras más bellas,</span><span>el salmo más perfecto que supo pronunciar,</span><span>y te nombró en voz baja: <em>princesa de suspiros,</em></span><span>forma exacta de la esperanza.</span></p>
+    </section>
+
+    <!-- coros celestes -->
+    <section class="estrofa" data-cielo="#16284f,#34568a,#8a6f8e">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <circle pathLength="1" cx="60" cy="60" r="8"/><circle pathLength="1" cx="60" cy="60" r="22"/>
+        <circle pathLength="1" cx="60" cy="60" r="38"/><circle pathLength="1" cx="60" cy="60" r="55"/>
+        <path pathLength="1" d="M60 5v47M60 68v47M5 60h47M68 60h47"/>
+      </svg>
+      <p><span>Labró tus manos al son de los coros celestes,</span><span>y en ellas sembró el arte de crear,</span><span>y en ellas, el de sanar cuanto rozan,</span><span>y en ellas, la dulzura que no se aprende.</span></p>
+    </section>
+
+    <!-- las cuatro estaciones -->
+    <section class="estrofa" data-cielo="#1d3350,#4d5a6e,#a5673f">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <circle pathLength="1" cx="60" cy="60" r="55"/><path pathLength="1" d="M21 21l78 78M99 21 21 99"/>
+        <!-- verano, invierno, primavera, otoño -->
+        <circle pathLength="1" cx="60" cy="27" r="8"/><path pathLength="1" d="M60 11v4M60 39v4M44 27h4M72 27h4"/>
+        <path pathLength="1" d="M93 49v22M83.5 54.5l19 11M102.500 54.500l-19 11"/>
+        <path pathLength="1" d="M60 93c-14-16 14-16 0 0c16-14 16 14 0 0c14 16-14 16 0 0c-16 14-16-14 0 0"/>
+        <path pathLength="1" d="M27 46c14 10 12 22 0 28-12-6-14-18 0-28zM27 52v28"/>
+      </svg>
+      <p><span>Puso el verano en tu sonrisa,</span><span>el invierno en tu dolor,</span><span>la primavera en tu modo de mirar</span><span>el mundo que yo veo gris,</span><span>y el otoño, despacio, en tus despedidas.</span></p>
+    </section>
+
+    <!-- el milagro sin alas: una sola pluma -->
+    <section class="estrofa" data-cielo="#2f3566,#7a6a96,#b98a6c">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <path pathLength="1" d="M22 106C44 82 66 56 98 14"/>
+        <path pathLength="1" d="M38 88C26 66 54 24 98 14c4 34-24 76-60 74z"/>
+        <path pathLength="1" d="M50 73l-14-6M60 61 44 51M70 48 58 36M50 73l20 3M60 61l25 0M70 48l22-6"/>
+      </svg>
+      <p><span>Te miró por última vez,</span><span>guardó sus cinceles y contempló su obra:</span><span>había dejado un milagro.</span><span>Y no quiso ponerle alas,</span><span>para que se quedara.</span></p>
+    </section>
+
+    <!-- la manzana de oro -->
+    <section class="estrofa final" data-cielo="#171434,#4b2b55,#9a6a45">
+      <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+        <path pathLength="1" d="M60 38C44 24 16 32 18 62c2 28 22 50 42 40 20 10 40-12 42-40 2-30-26-38-42-24z"/>
+        <path pathLength="1" d="M60 38c0-12 3-20 10-27"/><path pathLength="1" d="M64 24c8-10 20-11 28-6-8 10-19 12-28 6z"/>
+      </svg>
+      <p><span>No creas a quien te tienda</span><span>la manzana de oro para la más hermosa:</span><span>ese fruto solo ha sembrado discordia,</span><span>y tú no naciste para pleitos de diosas.</span><span>Eres, solo y simplemente, creación divina;</span><span>eres lo que eres por tu alma</span><span>y por la belleza que ella derrama en la vida,</span></p>
+      <p><span class="firma">princesa de suspiros.</span></p>
+    </section>
+  </article>
+</main>
+
+<script>
+(function(){
+  var raiz = document.documentElement, body = document.body;
+  var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  raiz.classList.add('js');
+
+  // sobre
+  var portada = document.getElementById('portada');
+  portada.hidden = false;
+  body.classList.add('cerrada');
+  history.scrollRestoration = 'manual';
+  scrollTo(0,0);
+  portada.querySelector('button').addEventListener('click', function(){
+    portada.classList.add('abriendo');
+    body.classList.remove('cerrada');
+    setTimeout(function(){ portada.remove(); }, quieto ? 0 : 1800);
+  });
+
+  // libro
+  var poema = document.getElementById('poema');
+  var estrofas = Array.from(poema.querySelectorAll('.estrofa'));
+  var cielos = estrofas.map(function(e){ return e.dataset.cielo; });
+  var emblemas = estrofas.map(function(e){ return e.querySelector('.emblema'); });
+  function nodo(tag, clase, padre){
+    var n = document.createElement(tag); n.className = clase || ''; if(padre) padre.appendChild(n); return n;
+  }
+  var libro = nodo('div','libro');
+  var izq = nodo('div','tapa-izq cara',libro);
+  izq.appendChild(emblemas[0].cloneNode(true));
+  var hojas = estrofas.map(function(e,i){
+    var hoja = nodo('div','hoja',libro), frente = nodo('div','cara frente',hoja), dorso = nodo('div','cara dorso',hoja);
+    frente.appendChild(emblemas[i].cloneNode(true));
+    e.querySelectorAll('p').forEach(function(p){
+      var c = p.cloneNode(true);
+      Array.from(c.children).forEach(function(s,k){ s.style.setProperty('--i', s.classList.contains('firma') ? 8 : k); });
+      if(i === 0) c.className = 'capital';
+      frente.appendChild(c);
+    });
+    if(emblemas[i+1]) dorso.appendChild(emblemas[i+1].cloneNode(true));
+    return hoja;
+  });
+  var mandos = nodo('div','mandos');
+  var antes = nodo('button','',mandos), cuenta = nodo('output','',mandos), despues = nodo('button','',mandos);
+  antes.type = despues.type = 'button';
+  antes.textContent = '‹'; antes.setAttribute('aria-label','Página anterior');
+  despues.textContent = '›'; despues.setAttribute('aria-label','Página siguiente');
+  poema.textContent = '';
+  poema.className = 'libro-zona';
+  poema.append(libro, mandos);
+
+  var actual = 0, aLaVista = false, total = hojas.length;
+  function tenir(c){
+    c.split(',').forEach(function(v,i){ body.style.setProperty('--c'+(i+1), v); });
+  }
+  function mostrar(){
+    hojas.forEach(function(h,i){
+      var pasada = i < actual;
+      h.classList.toggle('pasada', pasada);
+      h.style.zIndex = pasada ? i+1 : total-i;
+      h.firstChild.inert = i !== actual;
+      h.lastChild.inert = true;
+      // al avanzar o volver, los versos ya leídos no se borran a media vuelta
+      h.classList.toggle('vista', aLaVista && i <= actual);
+    });
+    izq.classList.toggle('vista', aLaVista);
+    cuenta.textContent = (actual+1) + ' de ' + total;
+    antes.disabled = actual === 0;
+    despues.disabled = actual === total-1;
+    if(aLaVista) tenir(cielos[actual]);
+  }
+  function ir(paso){
+    actual = Math.max(0, Math.min(total-1, actual+paso));
+    mostrar();
+  }
+  antes.onclick = function(){ ir(-1); };
+  despues.onclick = function(){ ir(1); };
+
+  // toque o clic en la página (derecha avanza, izquierda retrocede) y deslizar
+  var inicio = null;
+  libro.addEventListener('pointerdown', function(e){ inicio = {x:e.clientX, y:e.clientY}; });
+  libro.addEventListener('pointercancel', function(){ inicio = null; });
+  libro.addEventListener('pointerup', function(e){
+    if(!inicio) return;
+    var dx = e.clientX - inicio.x, dy = e.clientY - inicio.y, r = libro.getBoundingClientRect();
+    inicio = null;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) ir(dx < 0 ? 1 : -1);
+    else if(Math.abs(dx) < 10 && Math.abs(dy) < 10) ir(e.clientX < r.left + r.width*(r.width > 600 ? .5 : .3) ? -1 : 1);
+  });
+  addEventListener('keydown', function(e){
+    if(!aLaVista) return;
+    if(e.key === 'ArrowRight') ir(1);
+    if(e.key === 'ArrowLeft') ir(-1);
+  });
+
+  // cielo
+  var ver = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.target === poema){
+        aLaVista = e.isIntersecting || aLaVista;
+        if(e.isIntersecting) mostrar();
+      } else if(e.isIntersecting) tenir(e.target.dataset.cielo);
+    });
+  }, {rootMargin:'-45% 0px -45% 0px'});
+  ver.observe(document.querySelector('.inicio'));
+  ver.observe(poema);
+  mostrar();
+
+  // polvo de estrellas que asciende
+  var cv = document.getElementById('polvo'), g = cv.getContext('2d'), w, h, motas;
+  function medir(){
+    var d = Math.min(devicePixelRatio||1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w*d; cv.height = h*d; g.setTransform(d,0,0,d,0,0);
+    motas = Array.from({length: Math.round(Math.min(170, w*h/8000))}, function(){
+      return {x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.5+.3, v:Math.random()*.18+.03, f:Math.random()*6.28};
+    });
+    pintar(0);
+  }
+  function pintar(t){
+    g.clearRect(0,0,w,h);
+    motas.forEach(function(m){
+      g.globalAlpha = .25 + .55*Math.abs(Math.sin(m.f + t/1600));
+      g.fillStyle = m.r > 1.3 ? '#e6bd6f' : '#fbf3e4';
+      g.beginPath(); g.arc(m.x, m.y, m.r, 0, 6.29); g.fill();
+    });
+  }
+  function ciclo(t){
+    motas.forEach(function(m){ m.y -= m.v; if(m.y < -2){ m.y = h+2; m.x = Math.random()*w; } });
+    pintar(t);
+    requestAnimationFrame(ciclo);
+  }
+  addEventListener('resize', medir);
+  medir();
+  if(!quieto) requestAnimationFrame(ciclo);
+})();
+</script>
+</body>
+</html>
